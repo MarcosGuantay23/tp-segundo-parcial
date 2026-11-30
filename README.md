@@ -1,7 +1,42 @@
 # TP Integrador: Programación III
 
+## Despliegue en Producción (Render)
+
+El sistema está publicado en Render y se puede probar directamente desde estos enlaces:
+
+| Recurso | Enlace |
+|---------|--------|
+| **Aplicación Web MVC (principal)** | https://app-web-mvc.onrender.com |
+| **API REST de Usuarios** | https://api-usuarios-rhsj.onrender.com |
+| **Endpoint de Usuarios** | https://api-usuarios-rhsj.onrender.com/api/usuarios |
+
+### Credenciales de prueba (demo)
+
+| Perfil | Email | Contraseña | Permisos |
+|--------|-------|------------|----------|
+| **Administrador** | `admin@demo.com` | `Admin123` | Gestión completa de productos y usuarios |
+| **Operador** | `operador@demo.com` | `Operador123` | Gestión de productos; sin acceso al módulo de usuarios |
+
+> **Nota sobre los tiempos de respuesta:** las instancias gratuitas de Render se suspenden tras
+> 15 minutos sin tráfico. La primera carga después de ese período puede tardar entre **40 y 50
+> segundos** mientras los servicios se reactivan.
+>
+> Las **imágenes de los productos se almacenan en Cloudinary**, por lo que se conservan aunque
+> los servicios se reinicien o se vuelvan a desplegar.
+
 Sistema web de gestión de **productos tecnológicos** formado por dos proyectos
 independientes que se comunican por HTTP con JSON:
+
+## Enlaces en Producción (Render)
+
+- **Aplicación Web Principal (MVC):** https://app-web-mvc.onrender.com
+- **API REST de Usuarios:** https://api-usuarios-rhsj.onrender.com
+- **Credenciales de acceso rápido (Demo):**
+  - **Administrador:** `admin@demo.com` / `Admin123`
+  - **Operador:** `operador@demo.com` / `Operador123`
+
+> **Nota:** en el plan gratuito de Render, la primera carga tras 15 minutos de inactividad puede
+> demorar unos **40–50 segundos** mientras despiertan ambos servicios.
 
 | Proyecto | Carpeta | Descripción | Puerto local |
 |----------|---------|-------------|--------------|
@@ -118,12 +153,15 @@ Cada proyecto tiene su `.env.example`. El archivo `.env` real **nunca** se sube 
 - `api-usuarios`: `npm run seed` crea un administrador y un operador. Sus contraseñas son
   las de `SEED_ADMIN_PASSWORD` y `SEED_OPERADOR_PASSWORD`; no están en el código.
 - `app-web-mvc`: `npm run seed` carga 7 productos de ejemplo sin foto.
+- Las credenciales de la instalación publicada en Render están en la sección
+  [Despliegue en Producción (Render)](#despliegue-en-producción-render).
 
 ## Pruebas de la API con Postman
 
 1. Importar `postman/TP-Integrador-API-Usuarios.postman_collection.json` en Postman.
 2. En las variables de la colección, completar `adminPassword` y `operadorPassword`
-   (los mismos valores de `SEED_*`). En Render, cambiar `host` por la URL pública de la API.
+   (los mismos valores de `SEED_*`). Para la API publicada, cambiar `host` por
+   `https://api-usuarios-rhsj.onrender.com`.
 3. Ejecutar la colección completa con el Runner. Las 27 solicitudes incluyen casos
    correctos (201, 200) e incorrectos (400, 401, 403, 404, 409) con aserciones.
 
@@ -151,7 +189,7 @@ docs/             documentación de la API y diagramas
 postman/          colección de pruebas
 ```
 
-## Despliegue en Render
+## Configuración del despliegue en Render
 
 Se publican **dos Web Services** y una base en **MongoDB Atlas**.
 
@@ -162,7 +200,8 @@ Se publican **dos Web Services** y una base en **MongoDB Atlas**.
 **Aplicación web**
 - Root directory: `app-web-mvc`. Build command: `npm install`. Start command: `npm start`.
 - Variables: `MONGODB_URI` (Atlas, base `tp_negocio`), `SESSION_SECRET`, `NODE_ENV=production`,
-  `API_USUARIOS_URL=https://<api>.onrender.com/api/usuarios`, y las tres `CLOUDINARY_*`.
+  `API_USUARIOS_URL=https://api-usuarios-rhsj.onrender.com/api/usuarios`, y las tres `CLOUDINARY_*`.
+- URL pública de la aplicación: https://app-web-mvc.onrender.com
 
 El disco de Render es temporal: por eso las fotos van a Cloudinary y no al disco del servidor.
 Las sesiones van a MongoDB, así que sobreviven a los reinicios.
