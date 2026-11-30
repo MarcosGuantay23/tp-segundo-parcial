@@ -18,6 +18,8 @@ const apiUsuarios = require('../services/apiUsuarios');
 const { PERFILES } = require('../config/constantes');
 const { setFlash } = require('../utils/flash');
 
+const MENSAJE_PASSWORD_DISTINTA = 'Las contraseñas no coinciden. Volvé a escribirlas.';
+
 // Convierte el checkbox del formulario a booleano.
 // Un checkbox marcado envía "on"; desmarcado no envía nada.
 function leerActivo(valor) {
@@ -77,6 +79,20 @@ async function crear(req, res, next) {
     activo: leerActivo(req.body.activo),
   };
 
+  // Validación del servidor: la contraseña debe coincidir con "Reingresar contraseña".
+  // Se corta acá, antes de llamar a la API.
+  const confirmarPassword = String(req.body.confirmarPassword || '');
+  if (datos.password !== confirmarPassword) {
+    return res.status(400).render('usuarios/form', {
+      titulo: 'Nuevo usuario',
+      accion: '/usuarios',
+      esNuevo: true,
+      datos: { ...datos, password: '' },
+      errores: [MENSAJE_PASSWORD_DISTINTA],
+      perfiles: Object.values(PERFILES),
+    });
+  }
+
   try {
     await apiUsuarios.crear(datos);
     setFlash(req, 'success', `Usuario ${datos.email} registrado correctamente`);
@@ -131,6 +147,20 @@ async function actualizar(req, res, next) {
     activo: leerActivo(req.body.activo),
   };
   const nuevaPassword = String(req.body.password || '');
+  const confirmarPassword = String(req.body.confirmarPassword || '');
+
+  // Validación del servidor: si se escribe una contraseña nueva, debe coincidir con la reingresada.
+  // Si el campo queda vacío, no se cambia la contraseña (y la confirmación también debe estar vacía).
+  if (nuevaPassword !== confirmarPassword) {
+    return res.status(400).render('usuarios/form', {
+      titulo: 'Modificar usuario',
+      accion: `/usuarios/${id}/editar`,
+      esNuevo: false,
+      datos: { ...cambios, _id: id },
+      errores: [MENSAJE_PASSWORD_DISTINTA],
+      perfiles: Object.values(PERFILES),
+    });
+  }
   if (nuevaPassword) cambios.password = nuevaPassword;
 
   try {

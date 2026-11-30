@@ -7,12 +7,17 @@
         <h1 class="h4 mb-4"><%= titulo %></h1>
 
         <% if (errores.length) { %>
-          <div class="alert alert-danger">
+          <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
+            <i class="bi bi-x-octagon-fill fs-5 me-2"></i>
             <ul class="mb-0">
               <% errores.forEach(function(e) { %><li><%= e %></li><% }) %>
             </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
           </div>
         <% } %>
+
+        <!-- Alertas generadas por el navegador (validaciones del cliente) -->
+        <div id="alerta-formulario"></div>
 
         <!-- enctype multipart/form-data es OBLIGATORIO para enviar archivos -->
         <form action="<%= accion %>" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate
@@ -71,12 +76,23 @@
                      accept="image/jpeg,image/png,image/webp" <%= esNuevo ? 'required' : '' %>>
               <div class="form-text">JPG, PNG o WEBP. Máximo 2 MB.</div>
               <div class="invalid-feedback" id="error-fotografia">Seleccioná una imagen válida.</div>
-            </div>
 
-            <div class="col-12 col-md-6 d-flex align-items-center">
-              <!-- Vista previa de la foto actual (si existe) -->
-              <img src="<%= producto.fotografia || '/images/sin-foto.svg' %>" alt="Foto actual"
-                   class="foto-form rounded border" id="vista-previa">
+              <!--
+                Vista previa: al elegir un archivo (evento change) se muestra al instante.
+                En edición, si el producto ya tiene foto, aparece la foto actual.
+                El botón limpia la selección y oculta/restaura la preview.
+              -->
+              <div id="contenedor-preview" class="mt-3 <%= producto.fotografia ? '' : 'd-none' %>"
+                   data-foto-actual="<%= producto.fotografia || '' %>">
+                <p class="small text-muted mb-1" id="titulo-preview"><%= producto.fotografia ? 'Imagen actual' : 'Vista previa' %></p>
+                <img id="vista-previa" src="<%= producto.fotografia || '' %>" alt="Vista previa de la fotografía"
+                     class="img-fluid rounded border shadow-sm foto-preview">
+                <div class="mt-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-quitar-foto">
+                    <i class="bi bi-arrow-repeat"></i> Quitar / Cambiar imagen
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 

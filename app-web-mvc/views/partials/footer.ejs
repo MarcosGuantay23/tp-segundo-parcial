@@ -1,13 +1,16 @@
   <!-- Cierre del contenedor principal abierto en header.ejs -->
 </main>
 
-<footer class="bg-light border-top py-3 mt-auto">
-  <div class="container small text-muted text-center">
+<footer class="app-footer py-3 mt-auto">
+  <div class="container small text-center">
     TP Integrador - Programación III &middot; Aplicación MVC (Express + EJS + MongoDB)
   </div>
 </footer>
 
-<!-- Bootstrap JS (componentes: alertas, menú colapsable) -->
+<!-- Modal de confirmación reutilizable (Eliminar / Habilitar / Deshabilitar) -->
+<%- include('modal-confirmacion') %>
+
+<!-- Bootstrap JS (componentes: alertas, menú colapsable, modal) -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <!-- Validaciones de formularios en el navegador (lado cliente) -->
 <script src="/javascripts/validar-formularios.js"></script>

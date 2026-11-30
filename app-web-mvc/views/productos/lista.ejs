@@ -5,7 +5,7 @@
     <h1 class="h3 mb-0">Productos</h1>
     <p class="text-muted mb-0 small">Gestión del catálogo</p>
   </div>
-  <a href="/productos/nuevo" class="btn btn-primary">+ Nuevo producto</a>
+  <a href="/productos/nuevo" class="btn btn-primary btn-lg fw-semibold shadow-sm"><i class="bi bi-plus-lg"></i> Nuevo Producto</a>
 </div>
 
 <!--
@@ -64,8 +64,21 @@
             <td><span class="badge bg-light text-dark border"><%= p.categoria %></span></td>
             <td class="text-end">$ <%= Number(p.precio).toLocaleString('es-AR') %></td>
             <td class="text-end text-nowrap">
-              <a class="btn btn-sm btn-outline-secondary" href="/productos/<%= p._id %>">Ver</a>
-              <a class="btn btn-sm btn-outline-primary" href="/productos/<%= p._id %>/editar">Editar</a>
+              <a class="btn btn-sm btn-outline-secondary btn-accion" href="/productos/<%= p._id %>">
+                <i class="bi bi-eye"></i> Ver
+              </a>
+              <a class="btn btn-sm btn-outline-primary btn-accion" href="/productos/<%= p._id %>/editar">
+                <i class="bi bi-pencil-square"></i> Modificar
+              </a>
+              <form action="/productos/<%= p._id %>/eliminar" method="POST" class="d-inline"
+                    data-confirm="¿Eliminar el producto <%= p.codigo %> (<%= p.marca %> <%= p.modelo %>)? Se borrará también su foto."
+                    data-confirm-titulo="Eliminar producto"
+                    data-confirm-boton="Eliminar"
+                    data-confirm-variante="danger">
+                <button class="btn btn-sm btn-outline-danger btn-accion" type="submit">
+                  <i class="bi bi-trash3"></i> Eliminar
+                </button>
+              </form>
             </td>
           </tr>
         <% }) %>

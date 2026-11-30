@@ -28,9 +28,13 @@
 
       <div class="d-flex flex-wrap gap-2">
         <a href="/productos/<%= producto._id %>/editar" class="btn btn-primary">Modificar</a>
-        <!-- Baja: POST con confirmación previa -->
-        <form action="/productos/<%= producto._id %>/eliminar" method="POST" data-confirm="¿Eliminar el producto <%= producto.codigo %>? Se borrará también su foto.">
-          <button type="submit" class="btn btn-outline-danger">Eliminar</button>
+        <!-- Baja: POST interceptado por el modal de confirmación -->
+        <form action="/productos/<%= producto._id %>/eliminar" method="POST"
+              data-confirm="¿Eliminar el producto <%= producto.codigo %>? Se borrará también su foto."
+              data-confirm-titulo="Eliminar producto"
+              data-confirm-boton="Eliminar"
+              data-confirm-variante="danger">
+          <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash3"></i> Eliminar</button>
         </form>
       </div>
     </div>

@@ -5,7 +5,7 @@
     <h1 class="h3 mb-0">Usuarios</h1>
     <p class="text-muted mb-0 small">Datos obtenidos desde la API REST de usuarios</p>
   </div>
-  <a href="/usuarios/nuevo" class="btn btn-primary">+ Nuevo usuario</a>
+  <a href="/usuarios/nuevo" class="btn btn-primary btn-lg fw-semibold shadow-sm"><i class="bi bi-plus-lg"></i> Nuevo Usuario</a>
 </div>
 
 <!-- Filtros enviados por GET: la URL queda con los criterios aplicados -->
@@ -63,21 +63,35 @@
             </td>
             <td>
               <% if (u.activo) { %>
-                <span class="badge bg-success">Habilitado</span>
+                <span class="badge badge-estado bg-success">Habilitado</span>
               <% } else { %>
-                <span class="badge bg-secondary">Deshabilitado</span>
+                <span class="badge badge-estado bg-secondary">Deshabilitado</span>
               <% } %>
             </td>
             <td class="text-end text-nowrap">
-              <a class="btn btn-sm btn-outline-primary" href="/usuarios/<%= u._id %>/editar">Modificar</a>
+              <a class="btn btn-sm btn-outline-primary btn-accion" href="/usuarios/<%= u._id %>/editar">
+                <i class="bi bi-pencil-square"></i> Modificar
+              </a>
               <% if (u.activo) { %>
-                <!-- Baja lógica: POST con confirmación previa (data-confirm lo maneja validar-formularios.js) -->
-                <form action="/usuarios/<%= u._id %>/eliminar" method="POST" class="d-inline" data-confirm="¿Deshabilitar a <%= u.nombre %>?">
-                  <button class="btn btn-sm btn-outline-danger" type="submit">Deshabilitar</button>
+                <!-- Baja lógica: se intercepta con el modal de confirmación (validar-formularios.js) -->
+                <form action="/usuarios/<%= u._id %>/eliminar" method="POST" class="d-inline"
+                      data-confirm="¿Deshabilitar al usuario <%= u.nombre %>? Dejará de poder iniciar sesión."
+                      data-confirm-titulo="Deshabilitar usuario"
+                      data-confirm-boton="Deshabilitar"
+                      data-confirm-variante="danger">
+                  <button class="btn btn-sm btn-outline-danger btn-accion" type="submit">
+                    <i class="bi bi-slash-circle"></i> Deshabilitar
+                  </button>
                 </form>
               <% } else { %>
-                <form action="/usuarios/<%= u._id %>/habilitar" method="POST" class="d-inline">
-                  <button class="btn btn-sm btn-outline-success" type="submit">Habilitar</button>
+                <form action="/usuarios/<%= u._id %>/habilitar" method="POST" class="d-inline"
+                      data-confirm="¿Habilitar nuevamente al usuario <%= u.nombre %>?"
+                      data-confirm-titulo="Habilitar usuario"
+                      data-confirm-boton="Habilitar"
+                      data-confirm-variante="success">
+                  <button class="btn btn-sm btn-outline-success btn-accion" type="submit">
+                    <i class="bi bi-check-circle"></i> Habilitar
+                  </button>
                 </form>
               <% } %>
             </td>

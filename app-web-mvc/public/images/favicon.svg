@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <!-- Fondo redondeado -->
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <!-- Cuerpo del joystick / control -->
+  <path d="M20 18h24c9 0 14 7 14 16 0 10-5 16-11 16-4 0-6-3-8-6H25c-2 3-4 6-8 6-6 0-11-6-11-16 0-9 5-16 14-16z" fill="url(#g)"/>
+  <!-- Cruceta (d-pad) -->
+  <path d="M18 26h4v-4h4v4h4v4h-4v4h-4v-4h-4z" fill="#0f172a"/>
+  <!-- Botones de acción -->
+  <circle cx="46" cy="25" r="2.8" fill="#f472b6"/>
+  <circle cx="51" cy="31" r="2.8" fill="#facc15"/>
+</svg>

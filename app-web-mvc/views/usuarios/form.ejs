@@ -6,14 +6,19 @@
       <div class="card-body p-4">
         <h1 class="h4 mb-4"><%= titulo %></h1>
 
-        <!-- Errores devueltos por la API (validación o email duplicado) -->
+        <!-- Errores devueltos por el servidor (validación, contraseñas o email duplicado) -->
         <% if (errores.length) { %>
-          <div class="alert alert-danger">
+          <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start" role="alert">
+            <i class="bi bi-x-octagon-fill fs-5 me-2"></i>
             <ul class="mb-0">
               <% errores.forEach(function(e) { %><li><%= e %></li><% }) %>
             </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
           </div>
         <% } %>
+
+        <!-- Alertas generadas por el navegador (contraseñas que no coinciden, etc.) -->
+        <div id="alerta-formulario"></div>
 
         <form action="<%= accion %>" method="POST" class="needs-validation" novalidate>
           <div class="row g-3">
@@ -36,9 +41,28 @@
                 Contraseña
                 <% if (!esNuevo) { %><span class="text-muted small">(dejar vacía para no cambiarla)</span><% } %>
               </label>
-              <input type="password" class="form-control" id="password" name="password"
-                     <%= esNuevo ? 'required' : '' %> minlength="6">
+              <div class="input-group">
+                <input type="password" class="form-control" id="password" name="password"
+                       <%= esNuevo ? 'required' : '' %> minlength="6">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password"
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
               <div class="invalid-feedback">Mínimo 6 caracteres.</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="confirmarPassword" class="form-label">Reingresar contraseña</label>
+              <div class="input-group">
+                <input type="password" class="form-control" id="confirmarPassword" name="confirmarPassword"
+                       <%= esNuevo ? 'required' : '' %> minlength="6">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="confirmarPassword"
+                        aria-label="Mostrar contraseña" title="Mostrar contraseña">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">Repetí la misma contraseña.</div>
             </div>
 
             <div class="col-12 col-md-6">

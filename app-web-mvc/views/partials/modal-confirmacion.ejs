@@ -1,0 +1,33 @@
+<!--
+  Modal de confirmación REUTILIZABLE (Bootstrap 5).
+  Reemplaza al cuadro nativo del navegador. Los formularios con data-confirm lo abren desde
+  validar-formularios.js. Atributos opcionales en el <form>:
+    data-confirm="texto"            -> mensaje dinámico (obligatorio)
+    data-confirm-titulo="..."       -> título de la cabecera
+    data-confirm-boton="..."        -> texto del botón de confirmación
+    data-confirm-variante="danger"  -> danger | success | warning (color)
+-->
+<div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="modalConfirmacionTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-danger text-white" id="modalConfirmacionCabecera">
+        <h2 class="modal-title fs-5 d-flex align-items-center gap-2" id="modalConfirmacionTitulo">
+          <i class="bi bi-exclamation-triangle-fill fs-4" aria-hidden="true"></i>
+          <span id="modalConfirmacionTituloTexto">Confirmar acción</span>
+        </h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body py-4">
+        <p class="mb-0" id="modalConfirmacionTexto"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar
+        </button>
+        <button type="button" class="btn btn-danger" id="modalConfirmacionBoton">
+          <i class="bi bi-check-lg" aria-hidden="true"></i> <span id="modalConfirmacionBotonTexto">Confirmar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

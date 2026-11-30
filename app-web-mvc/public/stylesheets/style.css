@@ -1,26 +1,177 @@
 /* =====================================================================
    style.css - Estilos propios (complementan Bootstrap 5)
+   Identidad visual: tema gaming/tech. Fondo azul profundo/índigo/pizarra
+   con patrón sutil (bg-gaming.svg). Tarjetas claras para legibilidad:
+   ni pantalla blanca plana ni negro total.
    ===================================================================== */
 
-/* Miniatura de la tabla de productos: tamaño fijo y recorte de la imagen. */
+/* ---------------------------------------------------------------------
+   Fondo general: degradado azul profundo -> índigo -> pizarra,
+   superpuesto con el patrón gaming SVG (en mosaico).
+   --------------------------------------------------------------------- */
+body {
+  color: #e2e8f0;
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(160deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.90) 55%, rgba(30, 41, 59, 0.94) 100%),
+    url('/images/bg-gaming.svg');
+  background-size: cover, 480px 480px;
+  background-attachment: fixed;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Contenido principal: textos claros sobre el fondo oscuro. */
+main {
+  color: #e2e8f0;
+}
+
+/* Subtítulos "muted" sobre el fondo (fuera de las tarjetas) legibles. */
+main .text-muted {
+  color: #94a3b8 !important;
+}
+
+/* ---------------------------------------------------------------------
+   Navbar gaming: degradado índigo con borde luminoso inferior.
+   --------------------------------------------------------------------- */
+.navbar-gaming {
+  background: linear-gradient(90deg, #0b1437 0%, #1e1b4b 60%, #1e293b 100%);
+  border-bottom: 2px solid rgba(34, 211, 238, 0.55);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-gaming .navbar-brand {
+  letter-spacing: 0.04em;
+  color: #67e8f9;
+}
+
+.navbar-gaming .nav-link {
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.navbar-gaming .nav-link:hover,
+.navbar-gaming .nav-link:focus {
+  color: #ffffff;
+}
+
+/* ---------------------------------------------------------------------
+   Tarjetas: superficie clara, bordes redondeados y sombra suave.
+   --------------------------------------------------------------------- */
+.card {
+  color: #1f2937;
+  background-color: rgba(255, 255, 255, 0.97);
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.35) !important;
+}
+
+.card-header {
+  background-color: #f8fafc !important;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 14px 14px 0 0;
+}
+
+.card-footer {
+  background-color: #f8fafc !important;
+  border-top: 1px solid #e2e8f0;
+}
+
+.card .text-muted {
+  color: #6b7280 !important;
+}
+
+/* ---------------------------------------------------------------------
+   Tablas: encabezado oscuro-pizarra, filas legibles y hover suave.
+   --------------------------------------------------------------------- */
+.card .table {
+  --bs-table-bg: transparent;
+  color: #1f2937;
+}
+
+.card .table thead.table-light th {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 0;
+}
+
+.card .table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.card .table-hover tbody tr:hover {
+  background-color: #eef2ff;
+}
+
+.card .table td,
+.card .table th {
+  vertical-align: middle;
+}
+
+.table-secondary {
+  --bs-table-bg: #e2e8f0;
+}
+
+/* Botones de acción principales (Nuevo Usuario / Nuevo Producto) */
+.btn-primary {
+  background-image: linear-gradient(135deg, #4f46e5, #0891b2);
+  border: 0;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-image: linear-gradient(135deg, #4338ca, #0e7490);
+}
+
+/* ---------------------------------------------------------------------
+   Columna ESTADO: ambos estados ocupan exactamente el mismo ancho.
+   --------------------------------------------------------------------- */
+.badge-estado {
+  min-width: 118px;
+  display: inline-block;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------
+   Columna ACCIONES: todos los botones de todas las filas quedan alineados.
+   --------------------------------------------------------------------- */
+.btn-accion {
+  min-width: 118px;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+/* ---------------------------------------------------------------------
+   Miniaturas e imágenes de producto.
+   --------------------------------------------------------------------- */
 .foto-miniatura {
   width: 56px;
   height: 56px;
   object-fit: cover;
 }
 
-/* Vista previa en el formulario de producto. */
-.foto-form {
-  width: 100%;
-  max-width: 220px;
-  height: 180px;
-  object-fit: cover;
+/* Vista previa en el formulario de producto: bordes redondeados y alto máximo 220px. */
+.foto-preview {
+  max-height: 220px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  background-color: #f8fafc;
 }
 
 /* Foto grande en la página de detalle. */
 .foto-detalle {
   max-height: 360px;
   object-fit: contain;
+}
+
+/* Mensaje de validación de un input-group (el feedback va después del grupo). */
+.was-validated .input-group:has(> .form-control:invalid) + .invalid-feedback {
+  display: block;
 }
 
 /* Las tablas en celular se desplazan horizontalmente (ya lo hace .table-responsive). */
@@ -32,4 +183,13 @@ table th {
 /* Permite que la descripción larga sí haga salto de línea. */
 .card p {
   overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------------
+   Pie de página: integrado al fondo oscuro.
+   --------------------------------------------------------------------- */
+.app-footer {
+  background: rgba(15, 23, 42, 0.85);
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
 }
