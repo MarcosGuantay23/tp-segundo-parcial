@@ -27,17 +27,6 @@ El sistema está publicado en Render y se puede probar directamente desde estos 
 Sistema web de gestión de **productos tecnológicos** formado por dos proyectos
 independientes que se comunican por HTTP con JSON:
 
-## Enlaces en Producción (Render)
-
-- **Aplicación Web Principal (MVC):** https://app-web-mvc.onrender.com
-- **API REST de Usuarios:** https://api-usuarios-rhsj.onrender.com
-- **Credenciales de acceso rápido (Demo):**
-  - **Administrador:** `admin@demo.com` / `Admin123`
-  - **Operador:** `operador@demo.com` / `Operador123`
-
-> **Nota:** en el plan gratuito de Render, la primera carga tras 15 minutos de inactividad puede
-> demorar unos **40–50 segundos** mientras despiertan ambos servicios.
-
 | Proyecto | Carpeta | Descripción | Puerto local |
 |----------|---------|-------------|--------------|
 | **1. API REST de usuarios** | `api-usuarios/` | Registro, login, consulta, modificación y deshabilitación de usuarios | 3000 |
