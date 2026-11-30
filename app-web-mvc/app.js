@@ -16,6 +16,8 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const session = require('express-session');
+// connect-mongo v6 exporta la clase como "MongoStore" (y también como default).
+const { MongoStore } = require('connect-mongo');
 
 const indexRouter = require('./routes/index');
 const usuariosRouter = require('./routes/usuarios');
@@ -45,13 +47,24 @@ app.use(express.static(path.join(__dirname, 'public'))); // CSS, JS, imágenes, 
 // ---------------------------------------------------------------------
 // SESIONES (express-session)
 // ---------------------------------------------------------------------
-// La sesión vive en el SERVIDOR (memoria). Al navegador solo llega una
-// cookie con un identificador firmado con SESSION_SECRET.
+// La sesión se guarda en la colección "sesiones" de MongoDB (store persistente).
+// Así no se pierde al reiniciar el servidor o al redeployar en Render, y
+// funciona con varias instancias. Al navegador solo llega una cookie con un
+// identificador firmado con SESSION_SECRET.
+if (!process.env.SESSION_SECRET) {
+  console.warn('[App MVC] SESSION_SECRET no está definida: se usa una clave de desarrollo (no usar en producción).');
+}
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'cambiar-en-produccion',
     resave: false,              // No guardar si no hubo cambios.
     saveUninitialized: false,   // No crear sesiones vacías (solo al loguear).
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,  // Misma base de la entidad principal.
+      collectionName: 'sesiones',
+      ttl: 60 * 60 * 2,                   // Expira a las 2 horas (en segundos).
+    }),
     cookie: {
       httpOnly: true,           // JavaScript del navegador no puede leer la cookie.
       secure: process.env.NODE_ENV === 'production', // Solo por HTTPS en producción.

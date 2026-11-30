@@ -6,8 +6,7 @@
 // Ejecución:  npm run seed
 //
 // Es idempotente: si el email ya existe, no lo vuelve a crear.
-// ATENCIÓN: las contraseñas de este script son de DEMO. Cambiarlas
-// antes de cualquier uso real.
+// Requiere SEED_ADMIN_PASSWORD y SEED_OPERADOR_PASSWORD en el .env.
 // =====================================================================
 
 // Cargamos las variables de entorno (MONGODB_URI, BCRYPT_SALT_ROUNDS).
@@ -20,20 +19,29 @@ const Usuario = require('../models/Usuario');
 const { SALT_ROUNDS } = require('../config/constantes');
 
 // Datos de prueba. Uno por cada perfil del sistema.
+// Las contraseñas NO están en el código: se leen de variables de entorno
+// (SEED_ADMIN_PASSWORD y SEED_OPERADOR_PASSWORD, ver .env.example).
 const usuariosDemo = [
   {
     nombre: 'Administrador General',
     email: 'admin@demo.com',
-    password: 'Admin123',
+    password: process.env.SEED_ADMIN_PASSWORD,
     perfil: 'Administrador',
   },
   {
     nombre: 'Operador Demo',
     email: 'operador@demo.com',
-    password: 'Operador123',
+    password: process.env.SEED_OPERADOR_PASSWORD,
     perfil: 'Operador',
   },
 ];
+
+// Validación: sin contraseñas en el entorno no se crea ningún usuario.
+const faltantes = usuariosDemo.filter((u) => !u.password || u.password.length < 6);
+if (faltantes.length) {
+  console.error('[seed] Faltan contraseñas (mínimo 6 caracteres) en SEED_ADMIN_PASSWORD y SEED_OPERADOR_PASSWORD.');
+  process.exit(1);
+}
 
 // Función principal asíncrona: conecta, inserta y desconecta.
 async function cargarDatosIniciales() {

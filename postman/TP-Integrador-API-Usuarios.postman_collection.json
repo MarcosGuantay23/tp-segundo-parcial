@@ -1,0 +1,1098 @@
+{
+  "info": {
+    "_postman_id": "3f1c2a10-tp-integrador-usuarios",
+    "name": "TP Integrador - API REST de Usuarios",
+    "description": "Pruebas de la API REST de usuarios (Proyecto 1). Casos correctos e incorrectos.\n\nAntes de ejecutar: completar en las variables de la coleccion adminPassword y operadorPassword (las definidas en SEED_ADMIN_PASSWORD y SEED_OPERADOR_PASSWORD al correr npm run seed). Ejecutar las carpetas en orden (Runner).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "host",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "baseUrl",
+      "value": "{{host}}/api/usuarios",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@demo.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string",
+      "description": "Completar con SEED_ADMIN_PASSWORD"
+    },
+    {
+      "key": "operadorEmail",
+      "value": "operador@demo.com",
+      "type": "string"
+    },
+    {
+      "key": "operadorPassword",
+      "value": "",
+      "type": "string",
+      "description": "Completar con SEED_OPERADOR_PASSWORD"
+    },
+    {
+      "key": "passwordPrueba",
+      "value": "Prueba123",
+      "type": "string"
+    },
+    {
+      "key": "usuarioId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailPrueba",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Registro de usuarios",
+      "description": "Alta de usuarios: casos correctos e incorrectos.",
+      "item": [
+        {
+          "name": "Registrar usuario valido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Caso correcto. Guarda el _id y el email del usuario para las pruebas siguientes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Prueba\",\n  \"email\": \"{{$randomEmail}}\",\n  \"password\": \"{{passwordPrueba}}\",\n  \"perfil\": \"Operador\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Alta valida -> 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"usuarioId\", pm.response.json().usuario._id);",
+                  "pm.collectionVariables.set(\"emailPrueba\", pm.response.json().usuario.email);",
+                  "pm.test(\"La respuesta no incluye password\", function () { pm.expect(pm.response.json().usuario).to.not.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar email duplicado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Caso incorrecto: el email del administrador ya existe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Duplicado\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"Clave123\",\n  \"perfil\": \"Operador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Email duplicado -> 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Mensaje de duplicado\", function () { pm.expect(pm.response.json().error).to.include(\"ya existe\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar con datos invalidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Caso incorrecto: email mal formado, password corta y perfil inexistente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"X\",\n  \"email\": \"no-es-email\",\n  \"password\": \"12\",\n  \"perfil\": \"Root\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Datos invalidos -> 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Informa los errores en detalles\", function () { pm.expect(pm.response.json().detalles.length).to.be.above(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar sin password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "Caso incorrecto: falta un campo obligatorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sin Clave\",\n  \"email\": \"sinclave@ejemplo.com\",\n  \"perfil\": \"Operador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Falta password -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar con perfil inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Perfil Malo\",\n  \"email\": \"perfilmalo@ejemplo.com\",\n  \"password\": \"Clave123\",\n  \"perfil\": \"Invitado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Perfil inexistente -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Inicio de sesion",
+      "description": "Validacion de credenciales. Requiere las contraseñas de admin y operador en las variables de la coleccion.",
+      "item": [
+        {
+          "name": "Login administrador (valido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Caso correcto. Devuelve el perfil del usuario.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Login valido -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devuelve perfil Administrador\", function () { pm.expect(pm.response.json().usuario.perfil).to.eql(\"Administrador\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login operador (valido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{operadorEmail}}\",\n  \"password\": \"{{operadorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Login operador -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Devuelve perfil Operador\", function () { pm.expect(pm.response.json().usuario.perfil).to.eql(\"Operador\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con password incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Caso incorrecto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"ClaveMal999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Password incorrecta -> 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Mensaje generico\", function () { pm.expect(pm.response.json().error).to.eql(\"Credenciales inválidas\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con email inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nadie@noexiste.com\",\n  \"password\": \"Clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Email inexistente -> 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login sin password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Falta password -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Consulta de usuarios",
+      "description": "Listado con filtros y consulta por ID.",
+      "item": [
+        {
+          "name": "Listar todos los usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Listar -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Tiene total y lista\", function () { const j = pm.response.json(); pm.expect(j.total).to.be.a(\"number\"); pm.expect(j.usuarios).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar filtrando por perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?perfil=Administrador",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "?perfil=Administrador"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Filtro perfil -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Todos son Administrador\", function () { pm.response.json().usuarios.forEach(u => pm.expect(u.perfil).to.eql(\"Administrador\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar buscando por texto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?q=prueba",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "?q=prueba"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Busqueda por texto -> 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar con perfil inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}?perfil=Invitado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "?perfil=Invitado"
+              ]
+            },
+            "description": "Caso incorrecto: filtro no permitido."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Perfil invalido en filtro -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar usuario existente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Consulta existente -> 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar usuario inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "000000000000000000000000"
+              ]
+            },
+            "description": "Caso incorrecto: ID con formato valido que no existe."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consulta inexistente -> 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar con ID mal formado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/abc123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "abc123"
+              ]
+            },
+            "description": "Caso incorrecto: el ID no es un ObjectId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ID invalido -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Modificacion de usuarios",
+      "description": "Actualizacion parcial con PUT.",
+      "item": [
+        {
+          "name": "Modificar nombre",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Prueba Modificado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Modificar nombre -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"El nombre cambio\", function () { pm.expect(pm.response.json().usuario.nombre).to.eql(\"Usuario Prueba Modificado\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar email a uno duplicado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "Caso incorrecto: el email pertenece al administrador.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Email duplicado al modificar -> 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar sin campos",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "Caso incorrecto: el cuerpo no tiene campos permitidos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otroCampo\": \"x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PUT sin campos -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar con perfil invalido",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"Root\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Perfil invalido al modificar -> 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modificar usuario inexistente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "000000000000000000000000"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nadie\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PUT inexistente -> 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Baja, habilitacion y estado",
+      "description": "Deshabilitar (DELETE), volver a habilitar y login de un usuario deshabilitado.",
+      "item": [
+        {
+          "name": "Deshabilitar usuario (baja logica)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Deshabilitar -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"activo es false\", function () { pm.expect(pm.response.json().usuario.activo).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login de usuario deshabilitado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Caso incorrecto: credenciales correctas pero usuario deshabilitado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailPrueba}}\",\n  \"password\": \"{{passwordPrueba}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login deshabilitado -> 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"Mensaje de deshabilitado\", function () { pm.expect(pm.response.json().error).to.include(\"deshabilitado\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Habilitar usuario nuevamente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/{{usuarioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{usuarioId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Respuesta en JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Habilitar -> 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"activo es true\", function () { pm.expect(pm.response.json().usuario.activo).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deshabilitar usuario inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "000000000000000000000000"
+              ]
+            },
+            "description": "Caso incorrecto."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"DELETE inexistente -> 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/../no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "..",
+                "no-existe"
+              ]
+            },
+            "description": "Caso incorrecto: ruta que no existe en la API."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ruta inexistente -> 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

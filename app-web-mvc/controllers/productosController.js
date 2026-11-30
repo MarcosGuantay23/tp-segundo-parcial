@@ -15,7 +15,11 @@
 const createError = require('http-errors');
 const Producto = require('../models/Producto');
 const { CATEGORIAS, FORMATOS_FOTO, FOTO_POR_DEFECTO } = require('../config/constantes');
-const { borrarFotografia } = require('../services/archivos');
+const {
+  guardarFotografia,
+  borrarFotografia,
+  descartarArchivoSubido,
+} = require('../services/archivos');
 const { setFlash } = require('../utils/flash');
 
 // ID válido de MongoDB: exactamente 24 caracteres hexadecimales.
@@ -65,7 +69,11 @@ function datosDesdeBody(body) {
 }
 
 // Traduce los errores de validación de Mongoose a una lista de mensajes.
+// Los errores "paraUsuario" (por ejemplo, falla de Cloudinary) ya traen el texto listo.
 function mensajesDeError(error) {
+  if (error.paraUsuario) {
+    return [error.message];
+  }
   if (error.name === 'ValidationError') {
     return Object.values(error.errors).map((e) => e.message);
   }
@@ -83,11 +91,9 @@ function conImagen(producto) {
   return { ...producto, imagenUrl: producto.fotografia || FOTO_POR_DEFECTO };
 }
 
-// Borra el archivo recién subido si el guardado falló (evita archivos huérfanos).
-function descartarArchivoNuevo(req) {
-  if (req.file) {
-    borrarFotografia('/uploads/' + req.file.filename);
-  }
+// Campos de la foto que se guardan en MongoDB (URL y public_id).
+function camposFoto(foto) {
+  return { fotografia: foto.fotografia, fotografiaId: foto.fotografiaId };
 }
 
 // ---------------------------------------------------------------------
@@ -185,7 +191,6 @@ async function crear(req, res, next) {
   if (!req.file && !req.uploadError) errores.push('La fotografía es obligatoria');
 
   if (errores.length) {
-    descartarArchivoNuevo(req);
     return res.status(400).render('productos/form', {
       titulo: 'Nuevo producto',
       accion: '/productos',
@@ -197,19 +202,19 @@ async function crear(req, res, next) {
     });
   }
 
+  // La foto se sube ANTES de guardar el producto. Si el guardado falla,
+  // se borra la foto recién subida para no dejar archivos huérfanos.
+  let foto = null;
   try {
-    // Guardamos la RUTA pública de la foto, no el archivo.
-    await Producto.create({
-      ...datos,
-      fotografia: '/uploads/' + req.file.filename,
-    });
+    foto = await guardarFotografia(req.file);
+    await Producto.create({ ...datos, ...camposFoto(foto) });
 
     setFlash(req, 'success', `Producto ${datos.codigo} creado correctamente`);
     return res.redirect('/productos');
   } catch (error) {
+    if (foto) await borrarFotografia(foto);
     const mensajes = mensajesDeError(error);
     if (mensajes) {
-      descartarArchivoNuevo(req);
       return res.status(400).render('productos/form', {
         titulo: 'Nuevo producto',
         accion: '/productos',
@@ -220,7 +225,6 @@ async function crear(req, res, next) {
         formatos: Object.keys(FORMATOS_FOTO).join(','),
       });
     }
-    descartarArchivoNuevo(req);
     return next(error);
   }
 }
@@ -257,7 +261,6 @@ async function actualizar(req, res, next) {
   const datos = datosDesdeBody(req.body);
 
   if (req.uploadError) {
-    descartarArchivoNuevo(req);
     try {
       // Necesitamos la foto actual para mostrarla de nuevo en el formulario.
       const actual = await Producto.findById(id).lean();
@@ -275,33 +278,37 @@ async function actualizar(req, res, next) {
     }
   }
 
+  // Foto nueva subida en esta solicitud (si el usuario eligió una).
+  let fotoNueva = null;
   try {
     const producto = await Producto.findById(id);
     if (!producto) {
-      descartarArchivoNuevo(req);
+      await descartarArchivoSubido(req.file);
       return next(createError(404, 'Producto no encontrado'));
     }
 
-    // Guardamos la foto anterior para borrarla SOLO si se reemplazó con éxito.
-    const fotoAnterior = producto.fotografia;
+    // Foto anterior: se borra SOLO después de que el reemplazo se guardó bien.
+    const fotoAnterior = { fotografia: producto.fotografia, fotografiaId: producto.fotografiaId };
 
     producto.set(datos);
     if (req.file) {
-      producto.fotografia = '/uploads/' + req.file.filename;
+      fotoNueva = await guardarFotografia(req.file);
+      producto.set(camposFoto(fotoNueva));
     }
 
     await producto.save(); // save() ejecuta las validaciones del esquema.
 
-    if (req.file && fotoAnterior) {
-      borrarFotografia(fotoAnterior);
+    if (fotoNueva && fotoAnterior.fotografia) {
+      await borrarFotografia(fotoAnterior);
     }
 
     setFlash(req, 'success', `Producto ${producto.codigo} actualizado`);
     return res.redirect('/productos/' + id);
   } catch (error) {
+    // Si la foto nueva ya se subió pero no se pudo guardar el producto, se descarta.
+    if (fotoNueva) await borrarFotografia(fotoNueva);
     const mensajes = mensajesDeError(error);
     if (mensajes) {
-      descartarArchivoNuevo(req);
       return res.status(400).render('productos/form', {
         titulo: 'Modificar producto',
         accion: `/productos/${id}/editar`,
@@ -312,7 +319,6 @@ async function actualizar(req, res, next) {
         formatos: Object.keys(FORMATOS_FOTO).join(','),
       });
     }
-    descartarArchivoNuevo(req);
     return next(error);
   }
 }
@@ -329,8 +335,8 @@ async function eliminar(req, res, next) {
     const eliminado = await Producto.findByIdAndDelete(id);
     if (!eliminado) return next(createError(404, 'Producto no encontrado'));
 
-    // Al eliminar el registro, también se borra su foto para no dejar archivos sueltos.
-    borrarFotografia(eliminado.fotografia);
+    // Al eliminar el registro, también se borra su foto (Cloudinary o disco).
+    await borrarFotografia(eliminado);
 
     setFlash(req, 'success', `Producto ${eliminado.codigo} eliminado`);
     return res.redirect('/productos');

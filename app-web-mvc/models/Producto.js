@@ -68,6 +68,14 @@ const productoSchema = new Schema(
       type: String,
       default: null,
     },
+
+    // Identificador de la foto en Cloudinary (public_id). Se necesita para
+    // borrarla de la nube cuando se reemplaza o elimina el producto.
+    // null si la foto está en el disco local (solo desarrollo).
+    fotografiaId: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,       // createdAt y updatedAt automáticos.
